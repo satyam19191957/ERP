@@ -1,0 +1,11 @@
+
+{
+  "name": "erp-project",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "scripts": {
+    "dev:api": "pnpm --filter api start:dev",
+    "build:api": "pnpm --filter api build"
+  }
+}
