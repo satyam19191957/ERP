@@ -7,3 +7,55 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model Company {
+  id        String   @id @default(uuid())
+  name      String
+  legalName String?
+  code      String   @unique
+  email     String?
+  phone     String?
+  country   String   @default("India")
+  isActive  Boolean  @default(true)
+
+  users     User[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id           String   @id @default(uuid())
+  companyId    String
+  company      Company  @relation(fields: [companyId], references: [id])
+
+  firstName    String
+  lastName     String?
+  email        String
+  passwordHash String
+
+  isActive     Boolean  @default(true)
+  isLocked     Boolean  @default(false)
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([companyId, email])
+  @@index([companyId])
+  refreshTokens RefreshToken[]
+}
+
+model RefreshToken {
+  id          String   @id @default(uuid())
+  userId      String
+  tokenHash   String   @unique
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+
