@@ -361,6 +361,7 @@ paths:
     post:
       tags: [Vendors]
       summary: Create vendor
+      description: Requires the purchase:operate permission. Users with only sales:operate permission must receive 403 Forbidden.
       operationId: createVendor
       requestBody:
         required: true
