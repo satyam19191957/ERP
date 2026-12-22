@@ -1,0 +1,34 @@
+
+{
+  "id": "45cabd49-6e71-4eb4-8a74-387a183b1093",
+  "legalName": "ABC Suppliers Private Limited",
+  "taxId": "GST123456",
+  "currency": "INR",
+  "paymentTermId": "pt-net-30",
+  "payableAccountId": "acc-ap-001",
+  "billingAddress": {
+    "city": "Bengaluru",
+    "state": "Karnataka",
+    "street": "MG Road",
+    "country": "India",
+    "postalCode": "560001"
+  },
+  "email": "abc@example.com",
+  "phone": "9999999999",
+  "createdAt": "2026-12-21T10:55:45.462Z",
+  "updatedAt": "2026-12-21T10:58:34.086Z",
+  "paymentTerm": {
+    "id": "pt-net-30",
+    "code": "net_30",
+    "name": "Net 30 Days",
+    "dueDays": 30,
+    "createdAt": "2026-12-21T16:23:07.068Z"
+  },
+  "payableAccount": {
+    "id": "acc-ap-001",
+    "code": "AP-001",
+    "name": "Accounts payable",
+    "type": "LIABILITY",
+    "createdAt": "2026-12-21T16:23:54.017Z"
+  }
+}

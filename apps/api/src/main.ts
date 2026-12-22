@@ -1,10 +1,31 @@
+
+import 'dotenv/config';
+import 'reflect-metadata';
+
 import { NestFactory } from '@nestjs/core';
-import { AppModule, ObserveInstrument } from './app.module';
+import { ValidationPipe } from '@nestjs/common';
+import { AppModule, ObserveInstrument } from './app.module.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
   });
-  await app.listen(process.env.PORT ?? 3000);
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+      forbidNonWhitelisted: true,
+    }),
+  );
+
+  app.setGlobalPrefix('api/v1');
+  app.enableCors();
+
+  await app.listen(3000);
+
+  console.log('PELDROW ERP BACKEND STARTED');
+  console.log('API: http://localhost:3000/api/v1');
 }
-void bootstrap();
+
+bootstrap();

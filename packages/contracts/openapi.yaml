@@ -19,6 +19,8 @@ tags:
     description: Manage company profile and business information.
   - name: Users
     description: Create, view, update, and manage system users.
+  - name: Vendors
+    description: Create, view, and manage vendors.
   - name: Roles
     description: Manage roles and role-based access control.
   - name: Taxes
@@ -290,6 +292,7 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  
     patch:
       tags: [Users]
       summary: Update user
@@ -335,6 +338,110 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+
+  /vendors:
+    get:
+      tags: [Vendors]
+      summary: List vendors
+      operationId: listVendors
+      responses:
+        "200":
+          description: Vendor list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Vendor"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+    post:
+      tags: [Vendors]
+      summary: Create vendor
+      operationId: createVendor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VendorRequest"
+      responses:
+        "201":
+          description: Vendor created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vendor"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /vendors/{vendorId}:
+    parameters:
+      - name: vendorId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+
+    get:
+      tags: [Vendors]
+      summary: Get vendor by ID
+      operationId: getVendor
+      responses:
+        "200":
+          description: Vendor details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vendor"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+    patch:
+      tags: [Vendors]
+      summary: Update vendor
+      operationId: updateVendor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VendorUpdateRequest"
+      responses:
+        "200":
+          description: Vendor updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vendor"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+
 
   # ROLES AND PERMISSIONS
 
@@ -976,6 +1083,8 @@ components:
       scheme: bearer
       bearerFormat: JWT
 
+    
+
   parameters:
     Limit:
       name: limit
@@ -1192,6 +1301,141 @@ components:
           type: string
           format: uuid
 
+
+    # VENDOR SCHEMAS
+
+    VendorRequest:
+      type: object
+      required:
+        - legalName
+        - currency
+        - paymentTermId
+        - billingAddress
+      properties:
+        legalName:
+          type: string
+          minLength: 1
+          example: ABC Suppliers Private Limited
+        taxId:
+          type: string
+          nullable: true
+          example: GST123456
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+          example: INR
+        paymentTermId:
+          type: string
+          description: ID of an existing payment term.
+          example: pt-net-30
+        payableAccountId:
+          type: string
+          nullable: true
+          description: ID of the Accounts payable ledger account. Defaults to Accounts payable when omitted.
+          example: acc-ap-001
+        billingAddress:
+          type: object
+          description: Vendor billing address.
+          additionalProperties: true
+          example:
+            street: MG Road
+            city: Bengaluru
+            state: Karnataka
+            country: India
+            postalCode: "560001"
+        email:
+          type: string
+          format: email
+          nullable: true
+          example: abc@example.com
+        phone:
+          type: string
+          nullable: true
+          example: "9999999999"
+
+    VendorUpdateRequest:
+      type: object
+      properties:
+        legalName:
+          type: string
+          minLength: 1
+        taxId:
+          type: string
+          nullable: true
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+        paymentTermId:
+          type: string
+          description: ID of an existing payment term.
+        payableAccountId:
+          type: string
+          nullable: true
+          description: ID of the Accounts payable ledger account.
+        billingAddress:
+          type: object
+          additionalProperties: true
+        email:
+          type: string
+          format: email
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+
+    Vendor:
+      type: object
+      required:
+        - id
+        - legalName
+        - currency
+        - paymentTermId
+        - payableAccountId
+        - billingAddress
+        - createdAt
+        - updatedAt
+        - paymentTerm
+        - payableAccount
+      properties:
+        id:
+          type: string
+          format: uuid
+        legalName:
+          type: string
+        taxId:
+          type: string
+          nullable: true
+        currency:
+          type: string
+        paymentTermId:
+          type: string
+        payableAccountId:
+          type: string
+        billingAddress:
+          type: object
+          additionalProperties: true
+        email:
+          type: string
+          format: email
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        paymentTerm:
+          type: object
+          additionalProperties: true
+        payableAccount:
+          type: object
+          additionalProperties: true
+
     # USER SCHEMAS
 
     UserRequest:
@@ -1232,6 +1476,8 @@ components:
             type: string
             format: uuid
 
+
+    
     # ROLE SCHEMAS
 
     RoleRequest:
@@ -1388,3 +1634,5 @@ components:
             - never
             - yearly
             - monthly
+
+  
