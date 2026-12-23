@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../api/src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Customer {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+
+model UnitOfMeasure {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @db.VarChar(100)
+  code        String   @unique @db.VarChar(20)
+  symbol      String?  @db.VarChar(10)
+  category    String   @db.VarChar(20)
+  ratio       Decimal  @default(1.000000) @db.Decimal(18, 6)
+  isReference Boolean  @default(false) @map("is_reference")
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  products Product[]
+
+  @@map("units_of_measure")
+}
+
+model ProductCategory {
+  id            String   @id @default(uuid()) @db.Uuid
+  name          String   @unique @db.VarChar(100)
+  description   String?  @db.Text
+  costingMethod String   @default("average") @map("costing_method")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  products Product[]
+
+  @@map("product_categories")
+}
+
+model Product {
+  id                String   @id @default(uuid()) @db.Uuid
+  name String @db.VarChar(150)
+  code              String   @unique @db.VarChar(50)
+  type              String   @db.VarChar(20)
+
+  categoryId        String   @db.Uuid @map("category_id")
+  uomId             String   @db.Uuid @map("uom_id")
+
+  salesPrice        Decimal  @db.Decimal(18, 2) @map("sales_price")
+  cost              Decimal  @db.Decimal(18, 6)
+  costingMethod     String   @default("average") @map("costing_method")
+  tracking          String   @default("none") @db.VarChar(20)
+
+  incomeAccountId   String?  @db.Uuid @map("income_account_id")
+  inventoryAccountId String? @db.Uuid @map("inventory_account_id")
+  taxId             String?  @db.Uuid @map("tax_id")
+expenseAccountId String? @db.Uuid @map("expense_account_id")
+
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  category ProductCategory @relation(fields: [categoryId], references: [id])
+  uom      UnitOfMeasure   @relation(fields: [uomId], references: [id])
+
+  @@index([categoryId])
+  @@index([uomId])
+  @@map("products")
+}
