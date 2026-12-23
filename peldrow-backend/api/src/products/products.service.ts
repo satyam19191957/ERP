@@ -1,3 +1,7 @@
+// Previously, product details were stored in a temporary in-memory array.
+// Data was lost whenever the application restarted.
+// Now, PrismaService is used to store and retrieve product data
+// permanently from the PostgreSQL database.
 
 import {
   UnprocessableEntityException,
@@ -6,35 +10,31 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import { randomUUID } from 'node:crypto';
 import { CreateProductDto } from './dto/create-product.dto.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 
-// @Injectable() allows NestJS to manage and inject this service.
+// Injectable allows NestJS to manage this service and inject dependencies.
 @Injectable()
 export class ProductsService {
+  // Inject PrismaService to access the PostgreSQL database.
+  constructor(private readonly prisma: PrismaService) {}
 
-  // Temporary in-memory storage for product records.
-  // Each record contains the DTO fields, a unique ID and creation date.
-  // Note: Data will be lost when the application restarts.
-  private readonly products: Array<
-    CreateProductDto & {
-      id: string;
-      createdAt: Date;
-    }
-  > = [];
-
-  // Returns all products currently stored in the array.
-  findAll() {
-    return this.products;
+  // Retrieve all products from the PostgreSQL products table.
+  async findAll() {
+    return this.prisma.product.findMany({
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
   }
 
-  // Finds and returns one product using its unique ID.
-  findOne(id: string) {
+  // Find one product using its unique ID.
+  async findOne(id: string) {
+    const product = await this.prisma.product.findUnique({
+      where: { id },
+    });
 
-    // Search the products array for a matching product ID.
-    const product = this.products.find((item) => item.id === id);
-
-    // If no product is found, return an HTTP 404 error.
+    // Return HTTP 404 if the product does not exist.
     if (!product) {
       throw new NotFoundException('Product not found');
     }
@@ -42,18 +42,19 @@ export class ProductsService {
     return product;
   }
 
-  // Creates a new product after applying business validations.
-  create(dto: CreateProductDto) {
-
+  // Validate and create a product in PostgreSQL.
+  async create(dto: CreateProductDto) {
     // Check whether the product code already exists.
-    // toLowerCase() makes the duplicate check case-insensitive.
-    const duplicate = this.products.some(
-      (product) =>
-        product.code.toLowerCase() === dto.code.toLowerCase(),
-    );
+    const duplicate = await this.prisma.product.findFirst({
+      where: {
+        code: {
+          equals: dto.code,
+          mode: 'insensitive',
+        },
+      },
+    });
 
-    // Do not allow another product with the same code.
-    // Return HTTP 409 Conflict when a duplicate is found.
+    // Return HTTP 409 if the product code is already used.
     if (duplicate) {
       throw new ConflictException('Product code already exists');
     }
@@ -89,20 +90,12 @@ export class ProductsService {
       );
     }
 
-    // Create the product object.
-    // randomUUID() automatically generates a unique product ID.
-    // The spread operator copies all validated DTO fields.
-    // new Date() records when the product was created.
-    const product = {
-      id: randomUUID(),
-      ...dto,
-      createdAt: new Date(),
-    };
-
-    // Add the new product to temporary in-memory storage.
-    this.products.push(product);
-
-    // Return the newly created product to the controller.
-    return product;
+    // Save the validated product in PostgreSQL.
+    // Prisma generates the UUID and createdAt using schema defaults.
+    return this.prisma.product.create({
+      data: {
+        ...dto,
+      },
+    });
   }
 }

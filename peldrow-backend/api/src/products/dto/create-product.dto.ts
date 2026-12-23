@@ -54,17 +54,22 @@ export class CreateProductDto {
   @IsIn(['none', 'lot', 'serial'])
   tracking!: string;
 
-  // Tax ID is optional.
-  // If provided, it must have a valid UUID format.
-  @IsOptional()
-  @IsUUID()
-  salesTaxId?: string;
+// Temporary Tax ID field.
+// Final tax structure will be updated after team confirmation.
+@IsOptional()
+@IsUUID()
+taxId?: string;
 
-  // Purchase tax ID is optional.
-  @IsOptional()
-  @IsUUID()
-  purchaseTaxId?: string;
+// FUTURE FIELDS - Pending team confirmation.
+// Uncomment and implement after the shared Tax schema is finalized.
 
+// @IsOptional()
+// @IsUUID()
+// salesTaxId?: string;
+
+// @IsOptional()
+// @IsUUID()
+// purchaseTaxId?: string;
   // Income account ID is optional at DTO level.
   // The service applies product-type-specific business rules.
   @IsOptional()

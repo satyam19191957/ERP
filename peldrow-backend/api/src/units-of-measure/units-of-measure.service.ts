@@ -1,50 +1,39 @@
 
- // Import NestJS exceptions and Injectable decorator.
 import {
   ConflictException,
   Injectable,
   UnprocessableEntityException,
 } from '@nestjs/common';
 
-// Import randomUUID to generate unique IDs.
-import { randomUUID } from 'node:crypto';
-
-// Import the DTO used to validate unit creation data.
 import { CreateUnitOfMeasureDto } from './dto/create-unit-of-measure.dto.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 
-// Injectable allows NestJS to inject this service into the controller.
 @Injectable()
 export class UnitsOfMeasureService {
-  // Temporary in-memory array used to store UOM records.
-  private readonly units: Array<{
-    id: string;
-    name: string;
-    code: string;
-    symbol?: string;
-    category: string;
-    ratio: string;
-    isReference: boolean;
-    description?: string;
-  }> = [];
+  // PrismaService connects this API to PostgreSQL.
+  constructor(private readonly prisma: PrismaService) {}
 
-  // Retrieve all available units.
-  findAll() {
-    return this.units;
+  // Retrieve all units from the PostgreSQL table.
+  async findAll() {
+    return this.prisma.unitOfMeasure.findMany({
+      orderBy: { createdAt: 'desc' },
+    });
   }
 
-  // Create a new Unit of Measure.
-  create(dto: CreateUnitOfMeasureDto) {
-    // Check whether the unit code already exists.
-    const duplicate = this.units.some(
-      (unit) => unit.code.toLowerCase() === dto.code.toLowerCase(),
-    );
+  // Validate and save a new unit in PostgreSQL.
+  async create(dto: CreateUnitOfMeasureDto) {
+    // Check for an existing unit code (case-insensitive).
+    const duplicate = await this.prisma.unitOfMeasure.findFirst({
+      where: {
+        code: { equals: dto.code, mode: 'insensitive' },
+      },
+    });
 
-    // Reject duplicate unit codes.
     if (duplicate) {
       throw new ConflictException('Unit code already exists');
     }
 
-    // A reference unit must have ratio 1.
+    // A reference unit must have a ratio of 1.
     if (dto.isReference && Number(dto.ratio) !== 1) {
       throw new UnprocessableEntityException(
         'Reference unit ratio must be 1',
@@ -52,28 +41,22 @@ export class UnitsOfMeasureService {
     }
 
     // Check whether this category already has a reference unit.
-    const referenceExists = this.units.some(
-      (unit) =>
-        unit.category === dto.category && unit.isReference,
-    );
+    const referenceExists = await this.prisma.unitOfMeasure.findFirst({
+      where: {
+        category: dto.category,
+        isReference: true,
+      },
+    });
 
-    // Reject a second reference unit in the same category.
     if (dto.isReference && referenceExists) {
       throw new ConflictException(
         'Reference unit already exists for this category',
       );
     }
 
-    // Generate a UUID and combine it with the submitted data.
-    const unit = {
-      id: randomUUID(),
-      ...dto,
-    };
-
-    // Save the new unit temporarily in memory.
-    this.units.push(unit);
-
-    // Return the created unit.
-    return unit;
+    // Insert the unit into PostgreSQL.
+    return this.prisma.unitOfMeasure.create({
+      data: { ...dto },
+    });
   }
 }
