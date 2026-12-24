@@ -27,6 +27,119 @@
 
 ## Project setup
 
+
+## ERP Backend - Authentication & Authorization
+
+### Authentication Overview
+
+The ERP backend uses JWT (JSON Web Token) authentication with Role-Based Access Control (RBAC).
+
+Implemented features:
+
+- User login using company code, email and password.
+- JWT access token generation.
+- JWT authentication guard.
+- Authenticated user profile API.
+- Role and permission management.
+- Database-backed permission validation.
+- Reusable guards and decorators for other ERP modules.
+
+### Authentication APIs
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| POST | `/api/v1/auth/login` | User login | Public |
+| GET | `/api/v1/auth/me` | Get logged-in user details | JWT required |
+
+### Login API
+
+Endpoint:
+
+`POST /api/v1/auth/login`
+
+Request:
+
+```json
+{
+  "companyCode": "DEMO001",
+  "email": "test@example.com",
+  "password": "your-password"
+}
+```
+
+The API validates the company and user credentials and returns a JWT access token.
+
+For protected APIs, pass the token in the Authorization header:
+
+`Authorization: Bearer <access-token>`
+
+### Get Current User
+
+Endpoint:
+
+`GET /api/v1/auth/me`
+
+Requires a valid JWT access token.
+
+Returns authenticated user information, company details, assigned roles and permissions.
+
+### Role-Based Access Control (RBAC)
+
+The ERP backend uses the following components:
+
+| Component | Purpose |
+|---|---|
+| JwtAuthGuard | Validates JWT authentication |
+| PermissionsGuard | Checks user permissions from PostgreSQL |
+| CurrentUser | Retrieves authenticated user information |
+| RequireGrants | Defines permissions required by an API |
+
+### Using Authentication in Other Modules
+
+Import AuthModule into the feature module:
+
+```typescript
+@Module({
+  imports: [AuthModule],
+  controllers: [SalesController],
+})
+export class SalesModule {}
+```
+
+Protect an API using the shared guards and decorator:
+
+```typescript
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+@RequireGrants('sales:operate')
+@Get()
+getSales(@CurrentUser('userId') userId: string) {
+  return {
+    message: 'Sales access granted',
+    userId,
+  };
+}
+```
+
+### Permission Validation
+
+- Valid JWT and required permission: `200 OK`
+- Valid JWT but insufficient permission: `403 Forbidden`
+- Missing or invalid JWT: `401 Unauthorized`
+
+Permissions are fetched from the database during guarded requests, so role and permission changes take effect without requiring a new login.
+
+### Available Permission Grants
+
+- `settings:manage`
+- `finance:post`
+- `period:close`
+- `sales:operate`
+- `purchase:operate`
+- `master:read`
+- `master:write`
+- `audit:read`
+
+
 ```bash
 $ pnpm install
 ```

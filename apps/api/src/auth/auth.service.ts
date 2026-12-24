@@ -1,11 +1,15 @@
 
 import * as argon2 from 'argon2';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly jwtService: JwtService,
+  ) {}
 
   async login(body: {
     companyCode: string;
@@ -36,19 +40,92 @@ export class AuthService {
     }
 
     const isPasswordValid = await argon2.verify(
-    user.passwordHash,
-    body.password,
+      user.passwordHash,
+      body.password,
     );
 
     if (!isPasswordValid) {
-    throw new UnauthorizedException('Invalid login credentials');
+      throw new UnauthorizedException('Invalid login credentials');
     }
 
-    return {
-      message: 'User found successfully',
-      userId: user.id,
+    const payload = {
+      sub: user.id,
       email: user.email,
-      company: company.name,
+      companyId: company.id,
+    };
+
+    const accessToken = await this.jwtService.signAsync(payload);
+
+    return {
+      message: 'Login successful',
+      accessToken,
+      tokenType: 'Bearer',
+      expiresIn: 900,
+      user: {
+        id: user.id,
+        email: user.email,
+        companyId: company.id,
+        company: company.name,
+      },
+    };
+  }
+
+  async getMe(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+      include: {
+        company: true,
+        userRoles: {
+          include: {
+            role: {
+              include: {
+                roleGrants: {
+                  include: {
+                    grant: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (
+      !user ||
+      !user.isActive ||
+      user.isLocked ||
+      !user.company.isActive
+    ) {
+      throw new UnauthorizedException('User is not authorized');
+    }
+
+    const roles = user.userRoles.map((userRole) => userRole.role.name);
+
+    const permissions = [
+      ...new Set(
+        user.userRoles.flatMap((userRole) =>
+          userRole.role.roleGrants.map(
+            (roleGrant) => roleGrant.grant.code,
+          ),
+        ),
+      ),
+    ];
+
+    return {
+      id: user.id,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      company: {
+        id: user.company.id,
+        name: user.company.name,
+        code: user.company.code,
+      },
+      roles,
+      permissions,
     };
   }
 }

@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -9,53 +8,107 @@ datasource db {
 }
 
 model Company {
-  id        String   @id @default(uuid())
+  id        String  @id @default(uuid())
   name      String
   legalName String?
-  code      String   @unique
+  code      String  @unique
   email     String?
   phone     String?
-  country   String   @default("India")
-  isActive  Boolean  @default(true)
+  country   String  @default("India")
+  isActive  Boolean @default(true)
 
-  users     User[]
+  users User[]
+  roles Role[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model User {
-  id           String   @id @default(uuid())
-  companyId    String
-  company      Company  @relation(fields: [companyId], references: [id])
+  id        String  @id @default(uuid())
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
 
   firstName    String
   lastName     String?
   email        String
   passwordHash String
 
-  isActive     Boolean  @default(true)
-  isLocked     Boolean  @default(false)
+  isActive Boolean @default(true)
+  isLocked Boolean @default(false)
 
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  refreshTokens RefreshToken[]
+  userRoles     UserRole[]
 
   @@unique([companyId, email])
   @@index([companyId])
-  refreshTokens RefreshToken[]
 }
 
 model RefreshToken {
-  id          String   @id @default(uuid())
-  userId      String
-  tokenHash   String   @unique
-  expiresAt   DateTime
-  revokedAt   DateTime?
-  createdAt   DateTime @default(now())
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
 
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
 
+model Role {
+  id          String  @id @default(uuid())
+  companyId   String
+  name        String
+  description String?
+  isSystem    Boolean @default(false)
 
+  company    Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userRoles  UserRole[]
+  roleGrants RoleGrant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([companyId, name])
+  @@index([companyId])
+}
+
+model Grant {
+  id          String  @id @default(uuid())
+  code        String  @unique
+  description String?
+
+  createdAt DateTime @default(now())
+
+  roleGrants RoleGrant[]
+}
+
+model UserRole {
+  id     String @id @default(uuid())
+  userId String
+  roleId String
+
+  assignedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+  @@index([roleId])
+}
+
+model RoleGrant {
+  id      String @id @default(uuid())
+  roleId  String
+  grantId String
+
+  role  Role  @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  grant Grant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, grantId])
+  @@index([grantId])
+}

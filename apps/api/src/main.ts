@@ -1,4 +1,5 @@
 
+import 'dotenv/config';
 import { config } from 'dotenv';
 import { resolve } from 'path';
 import { existsSync } from 'fs';
@@ -6,6 +7,7 @@ import { ApiExceptionFilter } from './common/api-exception.filter';
 import { NestFactory } from '@nestjs/core';
 import { AppModule, ObserveInstrument } from './app.module';
 import type { Request, Response, NextFunction } from 'express';
+import { ValidationPipe } from '@nestjs/common';
 
 const envPaths = [
   resolve(process.cwd(), 'apps/api/.env'),
@@ -36,6 +38,14 @@ async function bootstrap() {
   );
   next();
 });
+
+  app.useGlobalPipes(
+  new ValidationPipe({
+    whitelist: true,
+    forbidNonWhitelisted: true,
+    transform: true,
+  }),
+);
   
   
   console.log('HTTP adapter:', app.getHttpAdapter().getType());
