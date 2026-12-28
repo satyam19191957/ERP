@@ -1,22 +1,21 @@
-
 {
-  "id": "45cabd49-6e71-4eb4-8a74-387a183b1093",
-  "legalName": "ABC Suppliers Private Limited",
-  "taxId": "GST123456",
+  "id": "d7301ab5-58d2-45d8-92e5-3901fca03408",
+  "legalName": "Demo Supplier Ltd",
+  "taxId": null,
   "currency": "INR",
   "paymentTermId": "pt-net-30",
   "payableAccountId": "acc-ap-001",
   "billingAddress": {
     "city": "Bengaluru",
+    "line1": "MG Road",
     "state": "Karnataka",
-    "street": "MG Road",
     "country": "India",
     "postalCode": "560001"
   },
-  "email": "abc@example.com",
-  "phone": "9999999999",
-  "createdAt": "2026-12-21T10:55:45.462Z",
-  "updatedAt": "2026-12-21T10:58:34.086Z",
+  "email": "supplier@demo.com",
+  "phone": null,
+  "createdAt": "2026-12-24T11:11:30.272Z",
+  "updatedAt": "2026-12-24T11:11:30.272Z",
   "paymentTerm": {
     "id": "pt-net-30",
     "code": "net_30",
