@@ -1,0 +1,145 @@
+
+.trial-balance-page {
+  padding: 28px;
+  background: #f8fafc;
+  min-height: 100vh;
+  color: #1e293b;
+  font-family: Arial, sans-serif;
+}
+
+.tb-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.tb-header h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+
+.tb-header p {
+  margin: 0;
+  color: #64748b;
+}
+
+.tb-balanced,
+.tb-unbalanced {
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-weight: bold;
+}
+
+.tb-balanced {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.tb-unbalanced {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.tb-filters {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.tb-filters input,
+.tb-filters select {
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: white;
+  min-width: 200px;
+}
+
+.tb-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.tb-card {
+  padding: 20px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.tb-card h3 {
+  margin: 0 0 12px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.tb-card p {
+  margin: 0;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.tb-table-container {
+  overflow-x: auto;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.tb-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.tb-table th,
+.tb-table td {
+  padding: 15px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.tb-table th {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.tb-table td:nth-child(4),
+.tb-table td:nth-child(5),
+.tb-table th:nth-child(4),
+.tb-table th:nth-child(5) {
+  text-align: right;
+}
+
+.tb-table tfoot {
+  font-weight: bold;
+  background: #f8fafc;
+}
+
+.tb-note {
+  margin-top: 18px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+@media (max-width: 768px) {
+  .trial-balance-page {
+    padding: 16px;
+  }
+
+  .tb-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tb-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .tb-filters {
+    flex-direction: column;
+  }
+}

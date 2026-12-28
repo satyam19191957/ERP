@@ -1,0 +1,254 @@
+
+
+.journals-page {
+  width: 100%;
+  min-height: 100vh;
+  padding: 28px;
+  background: #f4f6fc;
+  color: #172b4d;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.journals-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.journals-header h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+}
+
+.journals-header p {
+  margin: 0;
+  color: #718096;
+}
+
+.journal-add-btn,
+.journal-save-btn {
+  background: #3157d5;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 12px 18px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.journal-add-btn:hover,
+.journal-save-btn:hover {
+  background: #2445b4;
+}
+
+.journal-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.journal-card {
+  background: white;
+  padding: 22px;
+  border-radius: 9px;
+  border: 1px solid #e3e8f0;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.04);
+}
+
+.journal-card span {
+  color: #718096;
+  font-size: 13px;
+}
+
+.journal-card h2 {
+  margin: 12px 0 0;
+  font-size: 21px;
+}
+
+.journal-table-section {
+  background: white;
+  padding: 22px;
+  border-radius: 9px;
+  border: 1px solid #e3e8f0;
+}
+
+.journal-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.journal-toolbar input,
+.journal-toolbar select {
+  padding: 11px 13px;
+  border: 1px solid #d9dfeb;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.journal-toolbar input {
+  width: 300px;
+}
+
+.journal-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.journal-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.journal-table th {
+  background: #f3f5fa;
+  color: #526078;
+  padding: 15px 12px;
+  font-size: 13px;
+}
+
+.journal-table td {
+  padding: 15px 12px;
+  border-bottom: 1px solid #edf0f5;
+  font-size: 13px;
+}
+
+.journal-number {
+  color: #3157d5;
+  font-weight: 600;
+}
+
+.journal-status {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.journal-status.draft {
+  background: #fff2d6;
+  color: #a66a00;
+}
+
+.journal-status.posted {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.journal-empty {
+  text-align: center;
+  color: #718096;
+  padding: 30px !important;
+}
+
+.journal-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.journal-modal {
+  background: white;
+  width: 100%;
+  max-width: 500px;
+  padding: 25px;
+  border-radius: 10px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.journal-modal h2 {
+  margin-top: 0;
+  margin-bottom: 22px;
+}
+
+.journal-modal label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 14px 0 7px;
+}
+
+.journal-modal input {
+  width: 100%;
+  padding: 11px;
+  box-sizing: border-box;
+  border: 1px solid #d9dfeb;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.journal-amount-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.journal-error {
+  color: #dc2626;
+  font-size: 13px;
+  margin-top: 15px;
+}
+
+.journal-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.journal-cancel-btn {
+  background: #e8edf5;
+  color: #263449;
+  border: none;
+  border-radius: 6px;
+  padding: 11px 15px;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .journal-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .journals-page {
+    padding: 15px;
+  }
+
+  .journals-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .journal-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .journal-toolbar {
+    flex-direction: column;
+  }
+
+  .journal-toolbar input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .journal-amount-fields {
+    grid-template-columns: 1fr;
+  }
+}

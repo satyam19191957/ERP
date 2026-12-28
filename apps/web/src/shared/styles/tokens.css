@@ -1,0 +1,38 @@
+:root {
+  /* Peldrow brand colours */
+  --color-navy: #0e202b;
+  --color-teal: #078778;
+  --color-mint: #59d8ba;
+
+  /* Background colours */
+  --color-page: #f5f7f8;
+  --color-surface: #ffffff;
+  --color-border: #dce5ea;
+
+  /* Text colours */
+  --color-text: #142b38;
+  --color-muted: #607581;
+
+  /* Navigation colours */
+  --color-nav-text: #c3d2da;
+  --color-nav-active: #24434f;
+  --color-nav-hover: #1b3542;
+
+  /* Status colours */
+  --color-success: #15803d;
+  --color-error: #dc2626;
+  --color-warning: #b45309;
+
+  /* Typography */
+  --font-family: Inter, Arial, sans-serif;
+
+  /* Layout */
+  --sidebar-width: 240px;
+  --header-height: 64px;
+  --page-padding: 24px;
+
+  /* Border radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
