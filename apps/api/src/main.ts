@@ -1,5 +1,6 @@
 
-import 'dotenv/config';
+import dotenv from 'dotenv';
+dotenv.config({ path: '../../.env' });
 import 'reflect-metadata';
 
 import { NestFactory } from '@nestjs/core';
