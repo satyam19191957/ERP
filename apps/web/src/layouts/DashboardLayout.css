@@ -1,4 +1,4 @@
-/* =========================
+﻿/* =========================
    COMMON DASHBOARD LAYOUT
 ========================= */
 
@@ -438,3 +438,29 @@
   color: #64748b;
   font-size: 15px;
 }
+
+/* Sidebar scrollbar refinement */
+
+.sidebar-nav {
+  scrollbar-width: thin;
+  scrollbar-color: #38515e transparent;
+}
+
+.sidebar-nav::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: #38515e;
+  border-radius: 10px;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb:hover {
+  background: #607581;
+}
+
+

@@ -1,0 +1,166 @@
+﻿
+.workspace-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.workspace-heading {
+  margin-bottom: 24px;
+}
+
+.workspace-heading h1 {
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.workspace-welcome {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 32px;
+}
+
+.workspace-welcome-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 24px;
+  border-radius: 10px;
+  background-color: #e4f5f0;
+  color: var(--color-teal);
+}
+
+.workspace-welcome h2 {
+  margin-bottom: 12px;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.workspace-welcome p {
+  margin-bottom: 6px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+.workspace-grid { margin-top: 24px; }
+/* Module card grid */
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+/* Individual workspace card */
+
+.workspace-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  min-height: 127px;
+  padding: 20px 18px;
+  box-sizing: border-box;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  text-decoration: none;
+  color: var(--color-text);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.workspace-card:hover {
+  border-color: var(--color-teal);
+  background-color: #f8fcfb;
+  box-shadow: 0 3px 10px rgba(14, 32, 43, 0.05);
+}
+
+.workspace-card:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 3px;
+}
+
+/* Card icon */
+
+.workspace-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  background: #e5f5f1;
+  color: var(--color-teal);
+  border-radius: 8px;
+}
+
+/* Card content */
+
+.workspace-card-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.workspace-card-content h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.workspace-card-content p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+/* Navigation arrow */
+
+.workspace-card-arrow {
+  align-self: center;
+  flex-shrink: 0;
+  color: var(--color-muted);
+}
+
+.workspace-card:hover .workspace-card-arrow {
+  color: var(--color-teal);
+}
+
+/* Responsive workspace */
+
+@media (max-width: 1100px) {
+  .workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .workspace-panel {
+    padding: 16px;
+  }
+
+  .workspace-heading h1 {
+    font-size: 24px;
+  }
+
+  .workspace-card {
+    padding: 16px;
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-card {
+    transition: none;
+  }
+}
+
+

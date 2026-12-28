@@ -1,0 +1,17 @@
+$kind: http-request
+name: http://localhost:3000/api/v1/test/echo
+description: ""
+url: http://localhost:3000/api/v1/test/echo
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"customerName\": \"Test Customer\",\r
+
+    \  \"email\": \"test@example.com\",\r
+
+    \  \"city\": \"Chennai\"\r
+
+    }"
+order: 1000

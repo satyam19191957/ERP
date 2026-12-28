@@ -1,0 +1,94 @@
+
+.ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 40px;
+  padding: 10px 16px;
+
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+
+  cursor: pointer;
+
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+/* Primary button */
+
+.ui-button--primary {
+  background-color: var(--color-teal);
+  color: #ffffff;
+}
+
+.ui-button--primary:not(:disabled):hover {
+  background-color: #066f63;
+}
+
+/* Secondary button */
+
+.ui-button--secondary {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.ui-button--secondary:not(:disabled):hover {
+  background-color: var(--color-page);
+}
+
+/* Danger button */
+
+.ui-button--danger {
+  background-color: var(--color-error);
+  color: #ffffff;
+}
+
+.ui-button--danger:not(:disabled):hover {
+  background-color: #b91c1c;
+}
+
+/* Disabled state */
+
+.ui-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Keyboard accessibility */
+
+.ui-button:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 3px;
+}
+
+/* Loading state */
+
+.ui-button-spinner {
+  animation: ui-button-spin 0.8s linear infinite;
+}
+
+@keyframes ui-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-button {
+    transition: none;
+  }
+
+  .ui-button-spinner {
+    animation: none;
+  }
+}
