@@ -53,18 +53,59 @@ export class CustomersService {
     });
   }
 
-  async findAll() {
-    return this.prisma.customer.findMany({
-      include: {
-        paymentTerm: true,
-        receivableAccount: true,
-      },
-      orderBy: {
-        createdAt: 'desc',
-      },
-    });
+  async findAll({
+  q,
+  limit,
+  cursor,
+}: {
+  q?: string;
+  limit?: string;
+  cursor?: string;
+}) {
+  const take = limit === undefined ? 25 : Number(limit);
+
+  if (!Number.isInteger(take) || take < 1 || take > 100) {
+    throw new BadRequestException('Limit must be between 1 and 100');
   }
 
+  const customers = await this.prisma.customer.findMany({
+    where: q
+      ? {
+          legalName: {
+            contains: q,
+            mode: 'insensitive',
+          },
+        }
+      : undefined,
+    take: take + 1,
+    ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+    include: {
+      paymentTerm: true,
+      receivableAccount: true,
+    },
+    orderBy: [
+      { createdAt: 'desc' },
+      { id: 'desc' },
+    ],
+  });
+
+  const hasMore = customers.length > take;
+  const data = hasMore ? customers.slice(0, take) : customers;
+
+  const nextCursor =
+    hasMore && data.length > 0
+      ? data[data.length - 1].id
+      : null;
+
+  return {
+    data,
+    page: {
+      limit: take,
+      nextCursor,
+      hasMore,
+    },
+  };
+}
   async findOne(id: string) {
     const customer = await this.prisma.customer.findUnique({
       where: { id },

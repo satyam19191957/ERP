@@ -6,6 +6,8 @@ import {
   Param,
   Patch,
   Post,
+  Query,
+  
 } from '@nestjs/common';
 
 import { CustomersService } from './customers.service.js';
@@ -22,8 +24,12 @@ export class CustomersController {
   }
 
   @Get()
-  findAll() {
-    return this.customersService.findAll();
+  findAll(
+  @Query('q') q?: string,
+  @Query('limit') limit?: string,
+  @Query('cursor') cursor?: string,
+) {
+    return this.customersService.findAll({ q, limit, cursor });
   }
 
   @Get(':id')
