@@ -8,6 +8,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule, ObserveInstrument } from './app.module';
 import type { Request, Response, NextFunction } from 'express';
 import { ValidationPipe } from '@nestjs/common';
+import cookieParser from 'cookie-parser';
 
 const envPaths = [
   resolve(process.cwd(), 'apps/api/.env'),
@@ -27,6 +28,8 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
   });
+
+  app.use(cookieParser());
 
   app.use((req: Request, res: Response, next: NextFunction) => {
   console.log(
