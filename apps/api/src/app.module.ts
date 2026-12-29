@@ -6,6 +6,7 @@ import { AppService } from './app.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { VendorsModule } from './vendors/vendors.module.js';
 import { CustomersModule } from './customers/customers.module.js';
+import { PaymentTermsModule } from './payment-terms/payment-terms.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -19,6 +20,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PrismaModule,
     VendorsModule,
     CustomersModule,
+    PaymentTermsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
