@@ -7,7 +7,11 @@ import {
   UseGuards,
   Res,
   Req,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
@@ -15,12 +19,16 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { PermissionsGuard } from './guards/permissions.guard';
 import { RequireGrants } from './decorators/require-grants.decorator';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Controller('api/v1/auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('login')
+  @Throttle({ default: { limit: 10, ttl: 900000 } })
+  @UseGuards(ThrottlerGuard)
   async login(
   @Body() body: LoginDto,
   @Res({ passthrough: true }) response: Response,
@@ -83,6 +91,31 @@ export class AuthController {
 
   return result;
 }
+
+
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @Throttle({ default: { limit: 10, ttl: 900000 } })
+  @UseGuards(ThrottlerGuard)
+  async forgotPassword(
+    @Body() body: ForgotPasswordDto,
+  ) {
+    const result = await this.authService.forgotPassword(body);
+
+    // Never expose the reset token in the API response.
+    return {
+      message: result.message,
+    };
+  }
+
+
+  @Post('reset-password')
+  async resetPassword(
+    @Body() body: ResetPasswordDto,
+  ) {
+    return this.authService.resetPassword(body);
+  }
+
 
   @Get('me')
   @UseGuards(JwtAuthGuard)

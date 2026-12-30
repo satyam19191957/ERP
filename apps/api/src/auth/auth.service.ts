@@ -3,6 +3,7 @@ import * as argon2 from 'argon2';
 import {
   Injectable,
   UnauthorizedException,
+  BadRequestException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
@@ -268,6 +269,164 @@ export class AuthService {
 
     return { message: 'Logged out successfully' };
   }
+
+
+
+  // Forgot password
+  async forgotPassword(body: {
+    companyCode: string;
+    email: string;
+  }) {
+    const genericMessage =
+      'If an account exists with these details, password reset instructions will be sent.';
+
+    const company = await this.prisma.company.findUnique({
+      where: { code: body.companyCode },
+    });
+
+    if (!company || !company.isActive) {
+      return { message: genericMessage };
+    }
+
+    const user = await this.prisma.user.findUnique({
+      where: {
+        companyId_email: {
+          companyId: company.id,
+          email: body.email,
+        },
+      },
+    });
+
+    if (!user || !user.isActive) {
+      return { message: genericMessage };
+    }
+
+    const tokenId = randomUUID();
+    const secret = randomBytes(32).toString('base64url');
+
+    const tokenHash = await argon2.hash(secret, {
+      type: argon2.argon2id,
+    });
+
+    const now = new Date();
+    const expiresAt = new Date(
+      now.getTime() + 15 * 60 * 1000,
+    );
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.passwordResetToken.updateMany({
+        where: {
+          userId: user.id,
+          usedAt: null,
+        },
+        data: { usedAt: now },
+      });
+
+      await tx.passwordResetToken.create({
+        data: {
+          id: tokenId,
+          userId: user.id,
+          tokenHash,
+          expiresAt,
+        },
+      });
+    });
+
+    // Internal use only. Do not expose this token in API responses.
+    return {
+      message: genericMessage,
+      resetToken: `${tokenId}.${secret}`,
+    };
+  }
+
+  // Reset password
+  async resetPassword(body: {
+    token: string;
+    newPassword: string;
+  }) {
+    if (!body.newPassword || body.newPassword.length < 12) {
+      throw new BadRequestException(
+        'Password must contain at least 12 characters',
+      );
+    }
+
+    const [tokenId, secret, ...extra] = body.token.split('.');
+
+    if (!tokenId || !secret || extra.length > 0) {
+      throw new UnauthorizedException(
+        'Invalid or expired reset token',
+      );
+    }
+
+    const resetToken =
+      await this.prisma.passwordResetToken.findUnique({
+        where: { id: tokenId },
+      });
+
+    if (
+      !resetToken ||
+      resetToken.usedAt ||
+      resetToken.expiresAt <= new Date()
+    ) {
+      throw new UnauthorizedException(
+        'Invalid or expired reset token',
+      );
+    }
+
+    const isValid = await argon2.verify(
+      resetToken.tokenHash,
+      secret,
+    );
+
+    if (!isValid) {
+      throw new UnauthorizedException(
+        'Invalid or expired reset token',
+      );
+    }
+
+    const newPasswordHash = await argon2.hash(
+      body.newPassword,
+      { type: argon2.argon2id },
+    );
+
+    const now = new Date();
+
+    await this.prisma.$transaction(async (tx) => {
+      const result = await tx.passwordResetToken.updateMany({
+        where: {
+          id: tokenId,
+          usedAt: null,
+          expiresAt: { gt: now },
+        },
+        data: { usedAt: now },
+      });
+
+      if (result.count !== 1) {
+        throw new UnauthorizedException(
+          'Invalid or expired reset token',
+        );
+      }
+
+      await tx.user.update({
+        where: { id: resetToken.userId },
+        data: { passwordHash: newPasswordHash },
+      });
+
+      await tx.refreshToken.updateMany({
+        where: {
+          userId: resetToken.userId,
+          revokedAt: null,
+        },
+        data: { revokedAt: now },
+      });
+    });
+
+    return {
+      message: 'Password reset successfully',
+    };
+  }
+
+
 
   // Get logged-in user details
   async getMe(userId: string) {
