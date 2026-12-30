@@ -1,21 +1,21 @@
+import {Link} from "react-router";
 import { useState, type FormEvent } from "react";
+import { base, demoRoles, demoPassword } from "../../records/api";
 import "../styles/Login.css";
 
-const DEMO_EMAIL = "demo@peldrow.com";
-const DEMO_PASSWORD = "Peldrow@123";
-
 type LoginProps = {
-  onLogin: (rememberMe: boolean) => void;
+  onLogin: (rememberMe:boolean,email:string,password:string,companyCode:string) => Promise<void>;
 };
 
 function Login({ onLogin }: LoginProps) {
+  const [companyCode, setCompanyCode] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
 
-  function handleLogin(event: FormEvent<HTMLFormElement>) {
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!email.trim() || !password) {
@@ -23,14 +23,10 @@ function Login({ onLogin }: LoginProps) {
       return;
     }
 
-    if (
-      email.trim().toLowerCase() === DEMO_EMAIL &&
-      password === DEMO_PASSWORD
-    ) {
-      setMessage("");
-      onLogin(rememberMe);
-    } else {
-      setMessage("Invalid email or password.");
+    try {
+      await onLogin(rememberMe,email.trim().toLowerCase(),password,companyCode.trim());
+    } catch(error) {
+      setMessage(error instanceof Error ? error.message : "Sign in failed.");
     }
   }
   return (
@@ -55,7 +51,36 @@ function Login({ onLogin }: LoginProps) {
               Log in to your Peldrow workspace.
             </p>
 
+            {!base && (
+              <label className="demo-picker">
+                Demo account
+                <select
+                  value=""
+                  onChange={(event) => {
+                    setEmail(event.target.value + "@peldrow.com");
+                    setPassword(demoPassword);
+                    setMessage("");
+                  }}
+                >
+                  <option value="" disabled>Fill in demo credentials</option>
+                  {demoRoles.map((role) => (
+                    <option key={role} value={role}>
+                      {role === "demo" ? "Administrator" : role[0].toUpperCase() + role.slice(1)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
             <form onSubmit={handleLogin}>
+              {base && (
+                <div className="form-group">
+                  <label htmlFor="companyCode">Company code</label>
+                  <input id="companyCode" type="text" value={companyCode}
+                    onChange={(event) => setCompanyCode(event.target.value)}
+                    placeholder="Enter company code" required />
+                </div>
+              )}
               <div className="form-group">
                 <label htmlFor="email">Work email</label>
                 <input
@@ -102,12 +127,7 @@ function Login({ onLogin }: LoginProps) {
                   <span>Remember me</span>
                 </label>
 
-                <a href="#" onClick={(event) => {
-                  event.preventDefault();
-                  setMessage("Please contact your administrator to reset your password.");
-                }}>
-                  Forgot password?
-                </a>
+                <Link to="/forgot-password">Forgot password?</Link>
               </div>
 
               <button type="submit" className="login-button">

@@ -1,119 +1,51 @@
 
 import { NavLink } from "react-router";
+import { CircleHelp } from "lucide-react";
 
-import {
-  House,
-  Building2,
-  Users,
-  Truck,
-  Percent,
-  ArrowLeftRight,
-  BookOpen,
-  NotebookPen,
-  Scale,
-  CalendarDays,
-  Package,
-  CircleHelp,
-} from "lucide-react";
-
-const navigationGroups = [
-  {
-    title: "WORKSPACE",
-    items: [
-      {
-        name: "Workspace",
-        path: "/dashboard",
-        icon: House,
-      },
-      {
-        name: "Company",
-        path: "/company",
-        icon: Building2,
-      },
-      {
-        name: "Customers",
-        path: "/customers",
-        icon: Users,
-      },
-      {
-        name: "Vendors",
-        path: "/vendors",
-        icon: Truck,
-      },
-      {
-        name: "Taxes",
-        path: "/taxes",
-        icon: Percent,
-      },
-      {
-        name: "Currencies",
-        path: "/currencies",
-        icon: ArrowLeftRight,
-      },
-    ],
-  },
-  {
-    title: "FINANCE",
-    items: [
-      {
-        name: "Accounts",
-        path: "/accounts",
-        icon: BookOpen,
-      },
-      {
-        name: "Journals",
-        path: "/journals",
-        icon: NotebookPen,
-      },
-      {
-        name: "Trial balance",
-        path: "/trial-balance",
-        icon: Scale,
-      },
-      {
-        name: "Periods",
-        path: "/periods",
-        icon: CalendarDays,
-      },
-    ],
-  },
-  {
-    title: "CATALOG",
-    items: [
-      {
-        name: "Products",
-        path: "/products",
-        icon: Package,
-      },
-    ],
-  },
-];
+import { navigationGroups } from "../../app/config/navigation";
+import { useAuth } from "../../features/auth/hooks/useAuth";
 
 function Sidebar() {
+  const { can } = useAuth();
+
+  const visibleGroups = navigationGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) =>
+          !item.permission ||
+          can(item.permission)
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
+
   return (
     <aside className="sidebar">
 
       {/* Peldrow branding */}
       <div className="sidebar-brand">
-        <span className="sidebar-logo">P</span>
+        <div className="sidebar-logo">
+          P
+        </div>
+
         <span className="sidebar-brand-name">
           peldrow
         </span>
       </div>
 
-      {/* Navigation groups */}
+      {/* Main navigation */}
       <nav
         className="sidebar-nav"
         aria-label="Main navigation"
       >
-        {navigationGroups.map((group) => (
+        {visibleGroups.map((group) => (
           <div
             className="sidebar-group"
             key={group.title}
           >
-            <p className="sidebar-label">
+            <div className="sidebar-label">
               {group.title}
-            </p>
+            </div>
 
             {group.items.map((item) => {
               const Icon = item.icon;
@@ -123,14 +55,18 @@ function Sidebar() {
                   key={item.path}
                   to={item.path}
                   className={({ isActive }) =>
-                    isActive
-                      ? "sidebar-link active"
-                      : "sidebar-link"
+                    `sidebar-link ${
+                      isActive ? "active" : ""
+                    }`
                   }
                 >
-                  <Icon size={18} strokeWidth={1.7} />
+                  <Icon
+                    size={18}
+                    strokeWidth={1.7}
+                    aria-hidden="true"
+                  />
 
-                  <span>{item.name}</span>
+                  <span>{item.label}</span>
                 </NavLink>
               );
             })}
@@ -138,19 +74,21 @@ function Sidebar() {
         ))}
       </nav>
 
-      {/* Bottom support section */}
+      {/* Sidebar footer */}
       <div className="sidebar-footer">
         <button
           type="button"
           className="sidebar-support"
           disabled
-          title="Support is not connected yet"
         >
-          <CircleHelp size={18} strokeWidth={1.7} />
-          <span>Help & support</span>
+          <CircleHelp
+            size={18}
+            strokeWidth={1.7}
+          />
+
+          <span>Help &amp; support</span>
         </button>
       </div>
-
     </aside>
   );
 }

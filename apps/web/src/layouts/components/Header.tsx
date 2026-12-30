@@ -1,51 +1,57 @@
 
-import { useState, useRef, useEffect } from "react";
-
+import { useEffect, useRef, useState } from "react";
 import {
   Building2,
   ChevronDown,
   LogOut,
 } from "lucide-react";
 
+import { useAuth } from "../../features/auth/hooks/useAuth";
+
 type HeaderProps = {
   onLogout: () => void;
 };
 
 function Header({ onLogout }: HeaderProps) {
+  const { user } = useAuth();
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const menuRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
-  // Temporary user and company details
-  const user = {
-    name: "Alex Morgan",
-    email: "alex@example.com",
-    role: "Administrator",
-    initials: "AM",
-  };
+  const companyName =
+    user?.company.name || "Company";
 
-  const company = {
-    name: "Peldrow Demo Ltd.",
-  };
+  const userName =
+    user?.name || "User";
 
-  // Close dropdown when clicking outside
+  const userEmail =
+    user?.email || "";
+
+  const userRole =
+    user?.role || "";
+
+  const userInitials = userName
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((name) => name.charAt(0))
+    .join("")
+    .toUpperCase();
+
   useEffect(() => {
-    if (!isMenuOpen) return;
-
     function handleOutsideClick(event: MouseEvent) {
       if (
         menuRef.current &&
-        event.target instanceof Node &&
-        !menuRef.current.contains(event.target)
+        !menuRef.current.contains(event.target as Node)
       ) {
         setIsMenuOpen(false);
       }
     }
 
-    // Close dropdown when pressing Escape
     function handleEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && isMenuOpen) {
         setIsMenuOpen(false);
         triggerRef.current?.focus();
       }
@@ -82,37 +88,34 @@ function Header({ onLogout }: HeaderProps) {
   return (
     <header className="dashboard-header">
 
-      {/* Left section: Company information */}
+      {/* Company information */}
       <div className="company-info">
-
         <div className="company-icon">
           <Building2 size={20} strokeWidth={1.8} />
         </div>
 
         <div className="company-details">
-          <strong className="company-name">
-            {company.name}
-          </strong>
+          <span className="company-name">
+            {companyName}
+          </span>
 
           <span className="company-label">
             Company workspace
           </span>
         </div>
-
       </div>
 
-      {/* Right section: User profile */}
+      {/* User information */}
       <div className="header-actions">
-
         <div
           className="profile-container"
           ref={menuRef}
         >
-
           <button
             ref={triggerRef}
             type="button"
             className="profile-trigger"
+            aria-label="User profile"
             aria-expanded={isMenuOpen}
             aria-controls={
               isMenuOpen ? "user-dropdown" : undefined
@@ -121,37 +124,37 @@ function Header({ onLogout }: HeaderProps) {
               setIsMenuOpen((previous) => !previous)
             }
           >
-
             <div className="user-avatar">
-              {user.initials}
+              {userInitials}
             </div>
 
             <div className="user-details">
-              <strong>{user.name}</strong>
-              <small>{user.role}</small>
+              <span className="user-name">
+                {userName}
+              </span>
+
+              <span className="user-role">
+                {userRole}
+              </span>
             </div>
 
             <ChevronDown
               size={16}
-              className={
-                isMenuOpen
-                  ? "profile-chevron open"
-                  : "profile-chevron"
-              }
+              className={`profile-chevron ${
+                isMenuOpen ? "open" : ""
+              }`}
             />
-
           </button>
 
-          {/* User dropdown */}
+          {/* Profile dropdown */}
           {isMenuOpen && (
             <div
               className="profile-dropdown"
               id="user-dropdown"
             >
-
               <div className="dropdown-user-info">
-                <strong>{user.name}</strong>
-                <span>{user.email}</span>
+                <strong>{userName}</strong>
+                <span>{userEmail}</span>
               </div>
 
               <div className="dropdown-divider" />
@@ -161,17 +164,13 @@ function Header({ onLogout }: HeaderProps) {
                 className="dropdown-signout"
                 onClick={handleSignOut}
               >
-                <LogOut size={17} strokeWidth={1.8} />
+                <LogOut size={17} />
                 <span>Sign out</span>
               </button>
-
             </div>
           )}
-
         </div>
-
       </div>
-
     </header>
   );
 }

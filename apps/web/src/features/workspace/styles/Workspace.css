@@ -1,56 +1,53 @@
-﻿/* ========================================
-   Workspace Page
-======================================== */
-
+﻿
 .workspace-page {
   width: 100%;
   min-width: 0;
 }
 
 .workspace-heading {
-  margin-bottom: 36px;
+  margin-bottom: 24px;
 }
 
 .workspace-heading h1 {
-  margin: 0 0 8px;
   font-size: 30px;
   font-weight: 600;
   color: var(--color-text);
 }
 
-.workspace-heading p {
-  margin: 0;
+.workspace-welcome {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 32px;
+}
+
+.workspace-welcome-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 24px;
+  border-radius: 10px;
+  background-color: #e4f5f0;
+  color: var(--color-teal);
+}
+
+.workspace-welcome h2 {
+  margin-bottom: 12px;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.workspace-welcome p {
+  margin-bottom: 6px;
   font-size: 14px;
   line-height: 1.6;
   color: var(--color-muted);
 }
 
-/* Workspace panel */
-
-.workspace-panel {
-  padding: 24px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-}
-
-.workspace-panel-heading {
-  margin-bottom: 24px;
-}
-
-.workspace-panel-heading h2 {
-  margin: 0 0 6px;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--color-text);
-}
-
-.workspace-panel-heading p {
-  margin: 0;
-  font-size: 13px;
-  color: var(--color-muted);
-}
-
+.workspace-grid { margin-top: 24px; }
 /* Module card grid */
 
 .workspace-grid {

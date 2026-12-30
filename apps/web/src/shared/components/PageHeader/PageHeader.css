@@ -1,0 +1,41 @@
+
+.ui-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.ui-page-header-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.ui-page-header-content h1 {
+  margin: 0;
+
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.3;
+
+  color: var(--color-text);
+}
+
+.ui-page-header-content p {
+  margin-top: 6px;
+
+  font-size: 14px;
+  line-height: 1.6;
+
+  color: var(--color-muted);
+}
+
+.ui-page-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
