@@ -56,6 +56,10 @@ async function load(path: string) {
           missing.push(labels[k]);
           return;
         }
+        if (k === "paymentTermId" && items.length === 0) {
+          missing.push(labels[k]);
+          return;
+        }
         options[k] = items.map((r) => ({
           value: r.id && sources[k] !== "currencies" ? r.id : r.code,
           label:
@@ -371,8 +375,25 @@ function Editor({
             error: errors[k]?.message,
             required: !optional.includes(k),
           };
-          return options.options[k] ? (
-            <Select key={k} {...props} options={options.options[k]} />
+          const choices = options.options[k];
+          const keepTerm =
+            k === "paymentTermId" &&
+            row[k] &&
+            choices &&
+            !choices.some((item) => item.value === row[k]);
+          return choices ? (
+            <Select
+              key={k}
+              {...props}
+              options={
+                keepTerm
+                  ? [
+                      ...choices,
+                      { value: row[k], label: row.termName || row[k] },
+                    ]
+                  : choices
+              }
+            />
           ) : (
             <Input
               key={k}

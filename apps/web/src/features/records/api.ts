@@ -18,17 +18,68 @@ export class RequestError extends Error {
   }
 }
 
-export async function request(path: string, method = "GET", body?: unknown) {
-  const access = path === "auth/login" ? null : token();
-  const response = await fetch(base + "/" + path, {
-    method,
-    credentials: "same-origin",
-    headers: {
-      ...(body ? { "Content-Type": "application/json" } : {}),
-      ...(access ? { Authorization: "Bearer " + access } : {}),
-    },
-    body: JSON.stringify(body),
+// The API rotates its HttpOnly cookie. Parallel requests must share one refresh.
+let refresh: Promise<string> | undefined;
+async function renew(access: string) {
+  const storage =
+    sessionStorage.getItem(tokenKey) === access ? sessionStorage : localStorage;
+  const response = await fetch(base + "/auth/refresh", {
+    method: "POST",
+    credentials: "include",
   });
+  if (!response.ok)
+    throw new RequestError("Session refresh failed", response.status);
+  const result = await response.json();
+  const next = result.data?.accessToken ?? result.accessToken;
+  if (typeof next !== "string" || !next)
+    throw new RequestError("Missing access token", 401);
+  if (token() !== access) throw new RequestError("Session changed", 409);
+  storage.setItem(tokenKey, next);
+  return next as string;
+}
+
+export async function request(path: string, method = "GET", body?: unknown) {
+  const access = [
+    "auth/login",
+    "auth/logout",
+    "auth/forgot-password",
+    "auth/reset-password",
+  ].includes(path)
+    ? null
+    : token();
+  const send = (access: string | null) =>
+    fetch(base + "/" + path, {
+      method,
+      credentials: "include",
+      signal: path === "auth/logout" ? AbortSignal.timeout(15000) : undefined,
+      headers: {
+        ...(body ? { "Content-Type": "application/json" } : {}),
+        ...(access ? { Authorization: "Bearer " + access } : {}),
+      },
+      body: JSON.stringify(body),
+    });
+  let response = await send(access);
+  if (response.status === 401 && access && access === token()) {
+    refresh ??= renew(access).finally(() => {
+      refresh = undefined;
+    });
+    try {
+      const updated = await refresh;
+      if (token() !== updated) throw new RequestError("Session changed", 409);
+      response = await send(updated);
+      if (response.status === 401 && updated === token())
+        window.dispatchEvent(new Event("peldrow:session-expired"));
+    } catch (error) {
+      if (
+        error instanceof RequestError &&
+        [401, 403, 404].includes(error.status)
+      ) {
+        if (token() === access)
+          window.dispatchEvent(new Event("peldrow:session-expired"));
+      }
+      throw error;
+    }
+  }
   const json = await response.json().catch(() => null);
   if (!response.ok) {
     if (

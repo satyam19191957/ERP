@@ -18,7 +18,10 @@ test("Phase 1 backend contracts", async (t) => {
   for (const key of ["sessionStorage", "localStorage"]) {
     Object.defineProperty(globalThis, key, {
       configurable: true,
-      value: { getItem: (k) => store.get(k) },
+      value: {
+        getItem: (k) => store.get(k),
+        setItem: (k, v) => store.set(k, v),
+      },
     });
   }
   let request,
@@ -132,5 +135,76 @@ test("Phase 1 backend contracts", async (t) => {
     await assert.rejects(api.save("vendors", {}), {
       fields: { email: "email must be an email" },
     });
+  });
+  await t.test(
+    "concurrent expired requests share one cookie refresh and retry once",
+    async (sub) => {
+      store.set(api.tokenKey, "expired");
+      let refreshes = 0;
+      let attempts = 0;
+      sub.mock.method(globalThis, "fetch", async (url, options) => {
+        assert.equal(options.credentials, "include");
+        if (url.endsWith("/refresh")) {
+          refreshes++;
+          assert.equal(options.method, "POST");
+          return Response.json({ accessToken: "renewed" });
+        }
+        attempts++;
+        return options.headers.Authorization === "Bearer renewed"
+          ? Response.json({ ok: true })
+          : Response.json({}, { status: 401 });
+      });
+      const results = await Promise.all([
+        api.request("auth/me"),
+        api.request("vendors"),
+      ]);
+      assert.ok(results.every((item) => item.ok));
+      assert.equal(refreshes, 1);
+      assert.equal(attempts, 4);
+      assert.equal(api.token(), "renewed");
+    },
+  );
+  await t.test(
+    "logout sends cookie without refreshing or adding a bearer token",
+    async () => {
+      status = 200;
+      response = { message: "Logged out successfully" };
+      await api.request("auth/logout", "POST");
+      assert.equal(request.credentials, "include");
+      assert.equal(request.headers.Authorization, undefined);
+      assert.equal(request.url, "/api/v1/auth/logout");
+    },
+  );
+  await t.test(
+    "recovery requests are public and invalid links do not refresh the session",
+    async () => {
+      status = 202;
+      response = { message: "Request received" };
+      const body = { companyCode: "DEMO001", email: "test@example.com" };
+      await api.request("auth/forgot-password", "POST", body);
+      assert.deepEqual(request.body, body);
+      assert.equal(request.headers.Authorization, undefined);
+      status = 401;
+      response = { error: { message: "Invalid or expired reset token" } };
+      await assert.rejects(
+        api.request("auth/reset-password", "POST", {
+          token: "expired",
+          newPassword: "test-password-1",
+        }),
+        /Invalid or expired/,
+      );
+      assert.equal(request.url, "/api/v1/auth/reset-password");
+      assert.equal(request.headers.Authorization, undefined);
+    },
+  );
+  await t.test("payment terms preserve backend IDs and due days", async () => {
+    status = 200;
+    response = [
+      { id: "term-15", code: "net_15", name: "Net 15 Days", dueDays: 15 },
+    ];
+    const terms = await api.list("payment-terms");
+    assert.equal(request.url, "/api/v1/payment-terms");
+    assert.equal(terms[0].id, "term-15");
+    assert.equal(terms[0].dueDays, 15);
   });
 });

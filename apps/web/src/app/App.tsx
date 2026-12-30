@@ -1,3 +1,4 @@
+import Recovery from "../features/auth/pages/Recovery";
 import Accountspage from "../features/accounts/accountspage";
 import JournalEntries from "../features/journals/JournalEntries";
 import ProductsPage from "../features/products/ProductsPage";
@@ -29,6 +30,9 @@ function App() {
           />
         }
       />
+
+      <Route path="/forgot-password" element={<Recovery key="forgot" />} />
+      <Route path="/reset-password" element={<Recovery key="reset" reset />} />
 
       {/* Login route */}
       <Route

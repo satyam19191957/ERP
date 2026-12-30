@@ -1,3 +1,4 @@
+import {Link} from "react-router";
 import { useState, type FormEvent } from "react";
 import { base, demoRoles, demoPassword } from "../../records/api";
 import "../styles/Login.css";
@@ -126,12 +127,7 @@ function Login({ onLogin }: LoginProps) {
                   <span>Remember me</span>
                 </label>
 
-                <a href="#" onClick={(event) => {
-                  event.preventDefault();
-                  setMessage("Please contact your administrator to reset your password.");
-                }}>
-                  Forgot password?
-                </a>
+                <Link to="/forgot-password">Forgot password?</Link>
               </div>
 
               <button type="submit" className="login-button">
